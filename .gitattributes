@@ -1,0 +1,10 @@
+# Обычные текстовые файлы — с переводами строк по правилам системы
+* text=auto
+
+# start.bat требует CRLF: с LF cmd.exe разбирает файл некорректно
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Бинарные файлы не трогаем
+*.wasm binary
+*.woff2 binary

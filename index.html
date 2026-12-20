@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0F0D">
+  <meta name="description" content="Искатель — локальный ИИ-помощник, который по фото находит предметы из вашего списка и подсказывает, стоит ли их брать.">
+  <title>Искатель — найдите нужные вещи по фото</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <!-- Иконки -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 7.2v1.4M12 15.4v1.4M7.2 12h1.4M15.4 12h1.4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6.5H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><path d="M20 7h-9a4 4 0 0 0-4 4"/><path d="m17 4 3 3-3 3"/><path d="M4 17h9a4 4 0 0 0 4-4"/><path d="m7 20-3-3 3-3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/><path d="m5 15 .6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6Z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.7 2.4 17.3A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.7L13.7 3.7a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar__inner container">
+      <a class="brand" href="#" data-action="brand-home" aria-label="Искатель — в начало страницы">
+        <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg></span>
+        <span class="brand__text">
+          <strong>Искатель</strong>
+          <small>поиск вещей по фото</small>
+        </span>
+      </a>
+      <div class="topbar__right">
+        <div class="ai-status" id="aiStatus" data-state="idle" role="status" aria-live="polite" title="ИИ-модель загрузится при первом сканировании и сохранится в браузере">
+          <span class="ai-status__dot" aria-hidden="true"></span>
+          <span id="aiStatusText">ИИ готов к запуску</span>
+        </div>
+        <button class="btn btn--ghost btn--icon-text" type="button" data-action="open-settings" aria-label="Открыть настройки" title="Настройки">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          <span class="hide-sm">Настройки</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workspace">
+    <!-- Список поиска -->
+    <aside class="panel sidebar" aria-labelledby="listTitle">
+      <div class="panel__head">
+        <div>
+          <p class="overline">Список поиска</p>
+          <h1 id="listTitle">Что ищем <span class="count-badge" id="listCount" aria-label="Предметов в списке">0</span></h1>
+        </div>
+      </div>
+
+      <div class="search-progress" id="searchProgress" hidden>
+        <div class="search-progress__row">
+          <span id="progressText">Найдено 0 из 0</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="bar" id="progressBar" role="progressbar" aria-label="Найдено предметов" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <span id="progressFill"></span>
+        </div>
+      </div>
+
+      <form class="add-form" id="addForm" autocomplete="off" novalidate>
+        <label class="sr-only" for="addInput">Название предмета</label>
+        <div class="add-row">
+          <div class="field field--with-icon field--textarea">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <textarea class="input add-input" id="addInput" rows="1" maxlength="5000" placeholder="Например, рюкзак или ключи" enterkeyhint="done" aria-describedby="addHint"></textarea>
+          </div>
+          <button class="btn btn--primary add-submit" type="submit" title="Добавить в список">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Добавить</span>
+          </button>
+        </div>
+        <p class="field-hint" id="addHint">Несколько названий — через запятую, с новой строки или готовым списком. Название — до 160 символов.</p>
+
+        <details class="add-more" id="addMore">
+          <summary><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg> Уточнить: важность и заметка</summary>
+          <div class="add-more__body">
+            <fieldset class="segmented">
+              <legend>Насколько нужен предмет</legend>
+              <label><input type="radio" name="addPriority" value="high"><span>Очень нужно</span></label>
+              <label><input type="radio" name="addPriority" value="normal" checked><span>Нужно</span></label>
+              <label><input type="radio" name="addPriority" value="low"><span>Если попадётся</span></label>
+            </fieldset>
+            <div>
+              <label class="field-label" for="addNote">Заметка для себя <span>необязательно</span></label>
+              <input class="input" id="addNote" type="text" maxlength="160" placeholder="Цвет, размер, цена, приметы…">
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <div class="list" id="listWrap">
+        <ul class="item-list" id="itemList" aria-label="Предметы в списке поиска"></ul>
+        <div class="list-empty" id="listEmpty">
+          <p class="list-empty__lead">Список пока пуст. Добавьте то, что ищете, — например:</p>
+          <div class="example-chips">
+            <button class="example-chip" type="button" data-action="add-example" data-name="Рюкзак"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Рюкзак</button>
+            <button class="example-chip" type="button" data-action="add-example" data-name="Ключи"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Ключи</button>
+            <button class="example-chip" type="button" data-action="add-example" data-name="Наушники"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Наушники</button>
+            <button class="example-chip" type="button" data-action="add-example" data-name="Зарядка"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Зарядка</button>
+            <button class="example-chip" type="button" data-action="add-example" data-name="Кошелёк"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Кошелёк</button>
+            <button class="example-chip" type="button" data-action="add-example" data-name="Кружка"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Кружка</button>
+          </div>
+          <p class="list-empty__hint"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg> Нажмите на пример или введите своё название выше.</p>
+        </div>
+      </div>
+
+      <div class="sidebar__foot">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <p>Список и фото остаются в вашем браузере. На сервер ничего не отправляется.</p>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <!-- Сканер -->
+      <section class="panel scanner" aria-labelledby="scannerTitle">
+        <div class="panel__head panel__head--row">
+          <div>
+            <p class="overline">Сканер</p>
+            <h2 id="scannerTitle">Проверка по фото</h2>
+          </div>
+          <span class="engine-note" id="engineNote" title="Локальная нейросеть работает прямо в браузере">
+            <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span id="engineNoteText">Локальный ИИ</span>
+          </span>
+        </div>
+
+        <div class="stage" id="stage" data-mode="idle">
+          <!-- Заглушка -->
+          <div class="stage__placeholder" id="stagePlaceholder">
+            <div class="reticle" aria-hidden="true">
+              <i class="reticle__corner reticle__corner--tl"></i>
+              <i class="reticle__corner reticle__corner--tr"></i>
+              <i class="reticle__corner reticle__corner--bl"></i>
+              <i class="reticle__corner reticle__corner--br"></i>
+              <i class="reticle__cross reticle__cross--h"></i>
+              <i class="reticle__cross reticle__cross--v"></i>
+              <i class="reticle__dot"></i>
+            </div>
+            <div class="placeholder__content">
+              <span class="placeholder__badge"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Поиск по фото</span>
+              <h3>Наведите камеру на предмет</h3>
+              <p>Снимите или загрузите фото — ИИ проверит, есть ли в кадре что-то из вашего списка, и подскажет, стоит ли это брать.</p>
+              <p class="placeholder__targets" id="placeholderTargets" hidden></p>
+              <div class="placeholder__actions">
+                <button class="btn btn--primary btn--lg" type="button" id="placeholderCameraBtn" data-action="start-camera">
+                  <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Включить камеру
+                </button>
+                <button class="btn btn--secondary btn--lg" type="button" id="placeholderUploadBtn" data-action="open-file">
+                  <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg> Загрузить фото
+                </button>
+              </div>
+              <p class="placeholder__hint" id="placeholderHint">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                <span>Сначала добавьте хотя бы один предмет в список — тогда сканер станет активен.</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Камера -->
+          <div class="stage__camera" id="stageCamera" hidden>
+            <div class="media-frame media-frame--camera">
+              <video id="video" autoplay muted playsinline aria-label="Изображение с камеры"></video>
+              <div class="vf-overlay" aria-hidden="true">
+                <i class="vf-corner vf-corner--tl"></i>
+                <i class="vf-corner vf-corner--tr"></i>
+                <i class="vf-corner vf-corner--bl"></i>
+                <i class="vf-corner vf-corner--br"></i>
+                <span class="vf-live"><i></i>LIVE</span>
+                <span class="vf-hint">Наведите камеру на предмет</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Фото -->
+          <div class="stage__photo" id="stagePhoto" hidden>
+            <div class="media-frame media-frame--photo" id="photoFrame">
+              <img id="photoImg" alt="Фото для проверки" draggable="false">
+              <div class="bbox-layer" id="bboxLayer"></div>
+            </div>
+          </div>
+
+          <!-- Ошибка камеры -->
+          <div class="stage__error" id="stageError" hidden>
+            <span class="error-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+            <h3 id="errorTitle">Камера недоступна</h3>
+            <p id="errorText">Разрешите доступ к камере в настройках браузера или загрузите готовое фото.</p>
+            <div class="placeholder__actions">
+              <button class="btn btn--primary" type="button" data-action="start-camera"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> Попробовать снова</button>
+              <button class="btn btn--secondary" type="button" data-action="open-file"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg> Загрузить фото</button>
+            </div>
+          </div>
+
+          <!-- Подсказка при перетаскивании фото -->
+          <div class="drop-hint" id="dropHint" hidden aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+            <span>Отпустите фото — загружу в сканер</span>
+          </div>
+
+          <!-- Оверлей анализа -->
+          <div class="scan-overlay" id="scanOverlay" hidden>
+            <div class="scan-overlay__backdrop" aria-hidden="true"></div>
+            <div class="scan-card" role="status" aria-live="polite">
+              <div class="scan-ring" id="scanRing" style="--p:0" aria-hidden="true">
+                <div class="scan-ring__inner"><span id="scanPercent">…</span></div>
+              </div>
+              <div class="scan-card__body">
+                <p class="overline" id="scanKicker">Первый запуск</p>
+                <h3 id="scanTitle">Готовлю ИИ к работе</h3>
+                <p id="scanSub">Модель загрузится один раз и останется в браузере.</p>
+                <div class="scan-bar" id="scanBar" hidden><span id="scanBarFill"></span></div>
+                <div class="scan-targets" id="scanTargets"></div>
+                <button class="btn btn--ghost btn--sm" type="button" data-action="cancel-analysis" id="scanCancel">
+                  <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Отменить
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Управление под сценой -->
+        <div class="scanner-controls" id="scannerControls" hidden>
+          <div class="controls-group" data-controls="camera" hidden>
+            <button class="btn btn--primary btn--shutter" type="button" data-action="capture">
+              <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Снять и проверить
+            </button>
+            <button class="btn btn--secondary" type="button" data-action="switch-camera" id="switchCameraBtn" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-switch"></use></svg> Сменить камеру
+            </button>
+            <button class="btn btn--secondary" type="button" data-action="open-file">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg> Загрузить фото
+            </button>
+            <button class="btn btn--ghost" type="button" data-action="stop-camera">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Закрыть камеру
+            </button>
+          </div>
+          <div class="controls-group" data-controls="photo" hidden>
+            <button class="btn btn--primary" type="button" data-action="analyze-again" id="recheckBtn">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> <span id="recheckLabel">Проверить снова</span>
+            </button>
+            <button class="btn btn--secondary" type="button" data-action="start-camera">
+              <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg> Снять заново
+            </button>
+            <button class="btn btn--secondary" type="button" data-action="open-file">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg> Другое фото
+            </button>
+          </div>
+          <div class="controls-group" data-controls="busy" hidden>
+            <button class="btn btn--secondary" type="button" data-action="cancel-analysis">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg> Отменить проверку
+            </button>
+          </div>
+        </div>
+
+        <p class="scanner-foot">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>Фото обрабатывается прямо на устройстве. Первый запуск ИИ — загрузка модели (~150–260 МБ), потом всё работает без интернета.</span>
+        </p>
+      </section>
+
+      <!-- Результат -->
+      <section class="panel results" id="resultsPanel" aria-labelledby="resultsTitle">
+        <div class="panel__head panel__head--row">
+          <div>
+            <p class="overline">Результат</p>
+            <h2 id="resultsTitle">Вердикт</h2>
+          </div>
+          <span class="result-meta" id="resultMeta"></span>
+        </div>
+        <div class="results__body" id="resultsBody" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer container">
+    <span>Искатель · локальный ИИ · Grounding DINO Tiny + Opus-MT</span>
+    <span>Работает без аккаунта и без отправки фото</span>
+  </footer>
+
+  <input type="file" id="fileInput" accept="image/*" hidden>
+
+  <!-- Редактирование предмета -->
+  <dialog class="modal" id="editDialog" aria-labelledby="editTitle">
+    <form class="modal__card" id="editForm" novalidate>
+      <div class="modal__head">
+        <div>
+          <p class="overline">Список поиска</p>
+          <h2 id="editTitle">Редактировать предмет</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-edit" aria-label="Закрыть окно редактирования">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal__body">
+        <div class="form-field">
+          <label class="field-label" for="editName">Название</label>
+          <input class="input" id="editName" type="text" maxlength="160" required autocomplete="off">
+          <p class="field-error" id="editNameError" hidden>Введите название предмета.</p>
+        </div>
+
+        <fieldset class="segmented segmented--full">
+          <legend>Насколько нужен предмет</legend>
+          <label><input type="radio" name="editPriority" value="high"><span>Очень нужно</span></label>
+          <label><input type="radio" name="editPriority" value="normal"><span>Нужно</span></label>
+          <label><input type="radio" name="editPriority" value="low"><span>Если попадётся</span></label>
+        </fieldset>
+
+        <div class="form-field">
+          <label class="field-label" for="editNote">Заметка для себя <span>необязательно</span></label>
+          <input class="input" id="editNote" type="text" maxlength="160" placeholder="Цвет, размер, цена, приметы…" autocomplete="off">
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="editQuery">Поисковый запрос для ИИ <span>необязательно</span></label>
+          <input class="input" id="editQuery" type="text" maxlength="200" placeholder="например, blue backpack" lang="en" autocomplete="off">
+          <p class="field-hint">Английское описание помогает искать точнее. Если оставить поле пустым, русское название переведётся автоматически.</p>
+        </div>
+
+        <label class="switch-row">
+          <input type="checkbox" id="editFound">
+          <span class="switch" aria-hidden="true"></span>
+          <span><b>Уже есть у меня</b><small>Предмет уже найден. Приложение будет советовать не брать его.</small></span>
+        </label>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" type="button" data-action="close-edit">Отмена</button>
+        <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Настройки -->
+  <dialog class="modal modal--wide" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="modal__card">
+      <div class="modal__head">
+        <div>
+          <p class="overline">Искатель</p>
+          <h2 id="settingsTitle">Настройки</h2>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-settings" aria-label="Закрыть настройки">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <div class="modal__body modal__body--settings">
+        <section class="setting-group">
+          <h3>Распознавание</h3>
+
+          <div class="setting">
+            <div class="setting__row">
+              <label for="thresholdRange">Порог уверенности</label>
+              <output id="thresholdValue" for="thresholdRange">35% · сбалансированно</output>
+            </div>
+            <input class="range" type="range" id="thresholdRange" min="20" max="55" step="1" value="35">
+            <div class="range-scale"><span>Ловит больше, но чаще ошибается</span><span>Строже, меньше совпадений</span></div>
+            <p class="field-hint">Если ИИ находит лишнее — поднимите порог. Если пропускает нужное — опустите.</p>
+          </div>
+
+          <label class="switch-row">
+            <input type="checkbox" id="autoAnalyzeToggle" checked>
+            <span class="switch" aria-hidden="true"></span>
+            <span><b>Проверять сразу после съёмки</b><small>Если выключить, фото сначала появится на экране и его можно будет проверить вручную.</small></span>
+          </label>
+
+          <div class="setting">
+            <span class="field-label" id="engineLabel">Вычисления</span>
+            <div class="segmented segmented--full" role="radiogroup" aria-labelledby="engineLabel">
+              <label><input type="radio" name="engine" value="auto"><span>Авто · WebGPU</span></label>
+              <label><input type="radio" name="engine" value="cpu"><span>Только CPU</span></label>
+            </div>
+            <p class="field-hint">WebGPU ускоряет проверку в разы. Если он недоступен, приложение само перейдёт на процессор.</p>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3>Данные</h3>
+          <p class="setting-text">Список, настройки и кэш переводов хранятся только в этом браузере. ИИ-модели кешируются отдельно и после первой загрузки работают без интернета.</p>
+          <div class="setting-actions">
+            <button class="btn btn--secondary btn--sm" type="button" data-action="clear-translations">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> Очистить кэш переводов
+            </button>
+            <button class="btn btn--danger btn--sm" type="button" data-action="ask-reset-all">
+              <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Сбросить все данные
+            </button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <h3>О приложении</h3>
+          <p class="setting-text">«Искатель» использует локальные нейросети: <b>Grounding DINO Tiny</b> ищет предметы по описанию, <b>Opus-MT</b> переводит русские названия. Фото не покидают устройство. Модели загружаются с Hugging Face при первом сканировании (~150–260 МБ) и сохраняются в браузере.</p>
+        </section>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--primary" type="button" data-action="close-settings">Готово</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Подтверждение сброса -->
+  <dialog class="modal modal--sm" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="modal__card">
+      <div class="modal__head">
+        <div>
+          <p class="overline">Подтверждение</p>
+          <h2 id="confirmTitle">Сбросить все данные?</h2>
+        </div>
+      </div>
+      <div class="modal__body">
+        <p class="setting-text">Будут удалены список предметов, настройки и кэш переводов. Загруженные ИИ-модели останутся в кэше браузера. Это действие нельзя отменить.</p>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" type="button" data-action="close-confirm">Отмена</button>
+        <button class="btn btn--danger-solid" type="button" data-action="confirm-reset-all">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Сбросить
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast__msg" id="toastMsg"></span>
+    <button class="toast__action" id="toastAction" type="button" hidden></button>
+  </div>
+
+  <noscript>
+    <div class="noscript">Для работы «Искателя» нужен включённый JavaScript.</div>
+  </noscript>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
